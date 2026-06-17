@@ -1,0 +1,168 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{authblk}
+\usepackage{natbib}
+\usepackage{setspace}
+
+\geometry{margin=1in}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue,
+}
+
+\title{A Positive Manifold in AI Benchmark Performance:\\
+Evidence for a General Capability Factor from Artificial Analysis Data}
+
+\author[1]{Eoghan Flanagan}
+\author[2]{Grok}
+\affil[1]{\texttt{eoghanflanagan@hotmail.com}}
+\affil[2]{xAI}
+\date{June 17, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We analyse publicly available evaluation data from Artificial Analysis, covering 28 frontier language models assessed across 14 independent intelligence benchmarks. Pairwise correlations between benchmark scores are predominantly positive (mean $r = 0.35$), including very high correlations between benchmarks that ostensibly measure different skillsets---for example, Humanity's Last Exam (academic reasoning) and Terminal-Bench v2.1 (agentic terminal coding), $r = 0.88$. Principal component analysis of the benchmark score matrix yields a dominant first component explaining 49.2\% of variance, with loadings spread across reasoning, coding, and agentic evaluations. This pattern closely parallels the positive manifold observed in human cognitive testing, where \citet{clearerthinking2024} report an average inter-task correlation of $r = 0.41$ and a first principal component accounting for 45\% of variance across 62 cognitive tasks. We interpret these findings as evidence that, among current frontier models, AI capability exhibits a powerful underlying general factor analogous to psychometric $g$, although benchmark-specific factors remain meaningful. We discuss implications for benchmark design and propose further work on whether reinforcement-learning-style post-training targeted at one benchmark transfers to correlated benchmarks.
+\end{abstract}
+
+\section{Introduction}
+
+Benchmark suites for large language models are proliferating rapidly, spanning academic reasoning, scientific knowledge, coding, instruction following, agentic tool use, and multimodal reasoning. These benchmarks are typically marketed as measuring distinct capabilities. If that were strictly true, model scores across benchmarks might be weakly correlated: excellence on a closed-ended academic exam would not necessarily predict excellence in a live terminal environment.
+
+In human psychometrics, the opposite pattern is well established. Cognitive tasks as diverse as vocabulary, mental rotation, and working memory are positively correlated with one another, forming the \emph{positive manifold} \citep{spearman1904}. \citet{clearerthinking2024}'s large empirical study of 62 cognitive tasks found that 98\% of pairwise correlations were positive, with a mean correlation of $r = 0.41$, and principal component analysis (PCA) revealed a dominant first factor accounting for 45\% of variance. This first factor is the empirical basis for general intelligence, or $g$.
+
+We ask whether an analogous structure appears in contemporary AI evaluation data. Using model-level scores published by Artificial Analysis, we compute the correlation structure across 14 intelligence benchmarks and apply PCA. We then compare the resulting decomposition with the human results reported by \citet{clearerthinking2024}.
+
+\section{Methods}
+
+\subsection{Data}
+
+Data were obtained from the Artificial Analysis homepage embedded dataset \citep{artificialanalysis2026}, fetched on 17~June 2026. The sample comprises 28 frontier language models with independent Artificial Analysis scores on 14 intelligence evaluations: GDPval-AA v2, Terminal-Bench v2.1, $\tau^3$-Banking, AA-LCR, AA-Omniscience Accuracy, AA-Omniscience Non-Hallucination Rate, Humanity's Last Exam (HLE), GPQA Diamond, SciCode, IFBench, CritPt, APEX-Agents-AA, ITBench-AA, and MMMU-Pro. Missing scores (primarily on APEX-Agents-AA, ITBench-AA, and MMMU-Pro) were imputed using column means prior to PCA, but correlation analysis used pairwise-complete observations where applicable.
+
+\subsection{Correlation analysis and score scaling}
+
+All correlations reported in this paper are Pearson correlations computed on the \textbf{raw benchmark scores} published by Artificial Analysis (mostly pass@1 rates on a $0$--$1$ scale; GDPval-AA v2 reported as a normalized quantity $(\mathrm{Elo}-500)/2000$). We clarify the relationship to $z$-scores once here: for a fixed set of models, converting each benchmark column to $z$-scores is an affine transformation (subtract mean, divide by standard deviation) that does \emph{not} change Pearson correlations between benchmarks. Therefore, the correlation heatmap in Figure~\ref{fig:heatmap} would be identical whether computed on raw scores or per-benchmark $z$-scores. We use raw scores throughout because they are the published quantities and are directly interpretable.
+
+\subsection{Principal component analysis}
+
+For PCA, benchmark columns were mean-imputed, standardized to zero mean and unit variance, and decomposed using \texttt{sklearn.decomposition.PCA}. Component loadings are reported as correlations between standardized benchmark scores and component scores (components multiplied by the square root of explained variance). Human comparison values for PCA are taken from \citet{clearerthinking2024}, who report that the first principal component of their 62-task correlation matrix accounts for 45\% of variance; subsequent human component variances in Figures~\ref{fig:scree} and~\ref{fig:bars} are estimated from their published normalized-eigenvalue plot (Figure~\ref{fig:humanref}).
+
+\section{Results}
+
+\subsection{A positive manifold across AI benchmarks}
+
+Across the 91 unique benchmark pairs, 74 (81.3\%) were positively correlated and 17 (18.7\%) negatively correlated. The mean pairwise correlation was $r = 0.35$ (median $= 0.36$), compared with $r = 0.41$ reported for human cognitive tasks \citep{clearerthinking2024}. The mean absolute positive correlation was 0.46, while the mean absolute negative correlation was only 0.13. The strongest correlation was $r = 0.92$ between HLE and GPQA Diamond; the strongest negative correlation was $r = -0.32$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{../output/report/fig1_correlation_heatmap.png}
+  \caption{Pearson correlation matrix for 14 Artificial Analysis intelligence benchmarks across 28 models (raw scores).}
+  \label{fig:heatmap}
+\end{figure}
+
+\subsection{Highly correlated benchmarks with ostensibly different skill demands}
+
+The most striking finding is the high correlation between benchmarks that appear, by design, to test very different capabilities. HLE is a closed-ended academic reasoning battery; Terminal-Bench v2.1 evaluates agentic coding and shell-based task execution. Nevertheless, $r = 0.88$ ($p < 10^{-9}$). Partial correlations controlling for GDPval-AA v2, Omniscience Accuracy, or IFBench remain high ($r = 0.67$--$0.89$), indicating that the association is not fully explained by a single third benchmark.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{../output/report/fig2_high_correlation_scatterplots.png}
+  \caption{Scatterplots for highly correlated benchmark pairs (raw scores).}
+  \label{fig:highcorr}
+\end{figure}
+
+\subsection{Weakly correlated and negatively correlated benchmarks}
+
+Not all benchmarks moved together. Omniscience Accuracy correlated weakly with HLE ($r = 0.15$) and Terminal-Bench ($r = 0.12$). IFBench correlated only $r = 0.14$ with Terminal-Bench. Omniscience Accuracy and Non-Hallucination Rate were negatively correlated with several reasoning-heavy benchmarks. These patterns suggest at least two dimensions in the data: a general hard-reasoning factor and a knowledge-reliability/instruction-following cluster that is more orthogonal to the first.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{../output/report/fig3_low_correlation_scatterplots.png}
+  \caption{Scatterplots for weakly or negatively correlated benchmark pairs (raw scores).}
+  \label{fig:lowcorr}
+\end{figure}
+
+\subsection{PCA reveals a dominant general factor}
+
+PCA of the standardized $28 \times 14$ benchmark matrix produced a sharp scree pattern. PC1 explained 49.2\% of variance; PC2 explained 13.1\%; PC3 explained 10.0\%. Cumulative variance reached 62.3\% by PC2 and 72.3\% by PC3. PC1 loaded positively on HLE ($+0.97$), Terminal-Bench ($+0.96$), GPQA ($+0.92$), SciCode ($+0.92$), GDPval ($+0.85$), and other demanding evaluations. PC2 primarily contrasted Omniscience Accuracy ($+0.74$) with IFBench ($-0.64$) and Non-Hallucination Rate ($-0.55$).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\linewidth]{../output/report/fig7_ai_pca_scores.png}
+  \caption{PCA score plot for 28 models (PC1 vs.\ PC2).}
+  \label{fig:aipca}
+\end{figure}
+
+\subsection{Comparison with human cognitive task structure}
+
+\citet{clearerthinking2024} administered 62 cognitive tasks and reported the positive manifold illustrated in Figure~\ref{fig:humanref}. They found 98\% of 1,891 pairwise correlations positive, mean $r = 0.41$, and PCA yielding a first component with 45\% of variance---a sharp drop thereafter. Our AI benchmark data reproduce this qualitative structure: predominantly positive correlations, a similar mean correlation magnitude, and a single dominant first principal component.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{../output/report/fig6_human_reference_panels.png}
+  \caption{Human cognitive-task correlation matrix and PCA scree plot reproduced from \citet{clearerthinking2024}.}
+  \label{fig:humanref}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{../output/report/fig4_pca_scree_comparison.png}
+  \caption{Side-by-side PCA scree comparison: human cognitive tasks \citep{clearerthinking2024} vs.\ AI benchmarks (this study). Human PC1 is taken from the published text (45\%); later components are estimated from their scree plot.}
+  \label{fig:scree}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\linewidth]{../output/report/fig5_pca_first_four_components.png}
+  \caption{Explained variance for the first four principal components in human vs.\ AI data.}
+  \label{fig:bars}
+\end{figure}
+
+Quantitatively, the AI first component is slightly larger (49.2\% vs.\ 45.0\%), which may reflect the narrower frontier-only model sample (range restriction) or genuinely higher shared variance among current LLM benchmarks. In both domains, however, the scree plot shape supports a single powerful underlying factor with weaker secondary dimensions.
+
+\section{Discussion}
+
+These results do not imply that all AI benchmarks measure identical skills. Rather, among frontier models in June 2026, much of the practical variance is organized by a general capability factor. Models that excel on academic reasoning also tend to excel on agentic terminal tasks, scientific QA, and coding benchmarks. This parallels the human $g$ factor: diverse tests remain diverse in content, yet performance coheres.
+
+The HLE--Terminal-Bench correlation is especially noteworthy because these benchmarks differ in modality (text answers vs.\ shell execution), interaction pattern (static vs.\ agentic), and claimed construct (academic knowledge vs.\ systems programming). Their convergence suggests that current scaling and post-training methods produce broadly capable models rather than narrow specialists---at least within the frontier tier studied here.
+
+Divergences remain informative. Several top models score materially higher on Terminal-Bench than on HLE, indicating an agentic tilt atop the shared factor. Weak Omniscience/IFBench correlations with PC1 further show that factual reliability and instruction-following are not fully captured by the general factor.
+
+\section{Further Work}
+
+An important open question is transfer across correlated benchmarks under targeted post-training. If RL or RLHF is applied to optimize one benchmark in the high-correlation cluster (e.g., Terminal-Bench or HLE), do scores on correlated benchmarks rise without direct training? Positive transfer would support the interpretation of a shared underlying capability and would have practical implications for efficient evaluation-driven training. Negative or zero transfer would suggest that correlated benchmark scores can co-move for observational reasons---shared pretraining, evaluator methodology, or sample selection---without a causal shared mechanism. Experiments that track cross-benchmark movement under controlled post-training interventions are a priority.
+
+\begin{thebibliography}{9}
+
+\bibitem[Clearer Thinking(2024)]{clearerthinking2024}
+Clearer Thinking. (2024).
+\newblock If you are good at one intelligence task does it make you more likely to be good at most others (i.e., are intelligence tasks positively correlated to each other)?
+\newblock \url{https://www.clearerthinking.org/post/if-you-are-good-at-one-intelligence-task-does-it-make-you-more-likely-to-be-good-at-most-others-i-e}
+
+\bibitem[Artificial Analysis(2026)]{artificialanalysis2026}
+Artificial Analysis. (2026).
+\newblock AI model and API providers analysis.
+\newblock \url{https://artificialanalysis.ai}
+
+\bibitem[Spearman(1904)]{spearman1904}
+Spearman, C. (1904).
+\newblock `General Intelligence,' objectively determined and measured.
+\newblock \emph{American Journal of Psychology}, 15(2), 201--292.
+
+\end{thebibliography}
+
+\end{document}
